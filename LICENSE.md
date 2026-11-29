@@ -1,14 +1,21 @@
 # Articles
 
-Aside from code snippets as described below, files inside the `content` directory are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (*Creative Commons Attribution 4.0*).
+Aside from code snippets as described below, my original articles and photos in the `content` and `assets` directories are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (*Creative Commons Attribution 4.0*). Migrated reader comments (`data/comments`) and third-party images or documents (`assets3p`) remain the copyright of their respective authors and owners.
 
 # Code snippets
 
-Unless otherwise specified, original code snippets within files in the `content` directory are covered by [The Unlicense](//unlicense.org). Do what you want with them!
+Unless otherwise specified, original code snippets within files in the `content` directory are covered by [The Unlicense](https://unlicense.org/). Do what you want with them!
 
 # Site software
 
-The rest of this repository is covered by the [MIT license](//mit-license.org), *with the exception of third-party resources*. These are located in the 'assets3p' folder and their creators/owners retain any copyright.
+The rest of this repository is covered by [The MIT License](https://mit-license.org/), *with the exception of third-party resources* (images, styles, JavaScript, documents, and fonts). These are located in the `assets3p` folder and their creators/owners retain copyright.
+
+Bundled third-party fonts and open-source components include:
+
+* [Lora](https://fonts.google.com/specimen/Lora), [Playfair Display](https://fonts.google.com/specimen/Playfair+Display), and [Cascadia Mono](https://github.com/microsoft/cascadia-code) (SIL Open Font License 1.1)
+* [hugo-easy-gallery](https://github.com/liwenyip/hugo-easy-gallery/) (MIT License)
+* [lazyframe](https://github.com/vb/lazyframe) (MIT License)
+* [Bluloco](https://github.com/uloco/theme-bluloco-light) syntax theme palette (MIT License, adjusted for WCAG AA contrast)
 
 # Licenses
 
@@ -37,7 +44,7 @@ OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-For more information, please refer to <http://unlicense.org/>
+For more information, please refer to <https://unlicense.org/>
 
 ## The MIT License
 
@@ -53,10 +60,10 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
