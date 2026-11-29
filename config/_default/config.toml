@@ -1,5 +1,5 @@
 baseURL = "https://www.mathewinkson.com/"
-languageCode = "en-AU"
+locale = "en-AU"
 title = "Mathew Inkson"
 disableKinds = ["section"]
 enableRobotsTXT = true
@@ -52,6 +52,11 @@ timeZone = "Australia/Hobart"
   category = "categories"
 
 [imaging]
-  quality = 80
   resampleFilter = "Lanczos"
   anchor = "Center"
+  [imaging.jpeg]
+    quality = 85
+  [imaging.webp]
+    quality = 85
+  [imaging.avif]
+    quality = 75

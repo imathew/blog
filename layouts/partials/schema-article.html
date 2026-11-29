@@ -1,17 +1,18 @@
 <script type="application/ld+json">
 {
-    "@context": "http://schema.org",
+    "@context": "https://schema.org",
     "@type": "Article",
     "headline": {{ .page.Title }},
     "author": {
         "@type": "Person",
-        "name": {{ .page.Site.Params.github }}
+        "name": {{ .page.Site.Params.author }},
+        "url": {{ .page.Site.Params.github }}
     },
     "datePublished": {{ .page.Date.Format .page.Site.Params.date_format_rfc3339 }},
     "description": {{ .page.Description }},
     "wordCount": {{ .page.WordCount }},
     "mainEntityOfPage": "True",
-    "dateModified": {{if isset .page.Params "lastmod" }}{{ .page.Params.lastmod.Format .page.Site.Params.date_format_rfc3339 }}{{else}}{{ .page.Date.Format .page.Site.Params.date_format_rfc3339 }}{{end}},
+    "dateModified": {{ if not .page.Lastmod.IsZero }}{{ .page.Lastmod.Format .page.Site.Params.date_format_rfc3339 }}{{ else }}{{ .page.Date.Format .page.Site.Params.date_format_rfc3339 }}{{ end }},
     "image": {
         "@type": "imageObject",
         "url": {{ .image.Permalink }}
@@ -25,4 +26,4 @@
         }
     }
 }
-    </script>
+</script>

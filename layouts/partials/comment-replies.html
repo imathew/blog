@@ -1,5 +1,6 @@
 {{- range $index, $comments := (index $.SiteDataComments_parent $.entryId_parent ) -}}
   {{- if eq .reply_to $.parentId -}}
     {{- partial "comment-item" (dict "comment" . "isReply" true "parentId" $.parentId "parentName" $.parentName "context" $.context) -}}
+    {{- partial "comment-replies" (dict "entryId_parent" $.entryId_parent "SiteDataComments_parent" $.SiteDataComments_parent "parentId" ._id "parentName" .name "context" .) -}}
   {{- end -}}
 {{- end -}}

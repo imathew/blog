@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           submodules: true
       - name: Build And Deploy
@@ -32,7 +32,7 @@ jobs:
           output_location: "public" # Built app content directory - optional
           ###### End of Repository/Build Configurations ######
         env: # Add environment variables here
-          HUGO_VERSION: 0.147.8
+          HUGO_VERSION: 0.170.1
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

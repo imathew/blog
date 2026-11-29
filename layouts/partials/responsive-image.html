@@ -1,0 +1,148 @@
+{{- /*
+  Partial: responsive-image
+  Purpose: Render a responsive, visually-transparent <img> wrapped in <picture>
+           with AVIF -> WebP -> JPEG/PNG sources (each emitted only if smaller).
+
+  Parameters:
+    .image:     Hugo Image Resource (required)
+    .maxWidth:  Maximum width in px (required)
+    .maxHeight: Optional maximum height in px (0 = uncapped)
+    .widths:    Slice of candidate widths in px (required)
+    .sizes:     CSS sizes attribute when multiple widths exist (required)
+    .alt:       Alt text (optional)
+    .title:     Title attribute (optional)
+    .loading:   Loading attribute, default "lazy"
+*/ -}}
+{{- $image := .image -}}
+{{- $maxWidth := .maxWidth -}}
+{{- $maxHeight := .maxHeight | default 0 -}}
+{{- $widths := .widths -}}
+{{- $sizes := .sizes -}}
+{{- $alt := .alt | default "" -}}
+{{- $title := .title | default "" -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $fetchpriority := .fetchpriority | default "" -}}
+
+{{- /* Determine the largest output dimensions without upscaling */ -}}
+{{- $topW := cond (le $image.Width $maxWidth) $image.Width $maxWidth -}}
+{{- $topIsOriginal := eq $topW $image.Width -}}
+{{- $topSpec := "" -}}
+{{- if and (gt $maxHeight 0) (gt $image.Height $maxHeight) -}}
+  {{- $scaledH := div (mul $image.Height $topW) $image.Width -}}
+  {{- if gt $scaledH $maxHeight -}}
+    {{- $topW = div (mul $image.Width $maxHeight) $image.Height -}}
+    {{- $topIsOriginal = false -}}
+    {{- $topSpec = printf "x%d" $maxHeight -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (not $topIsOriginal) (eq $topSpec "") -}}
+  {{- $topSpec = printf "%dx" $topW -}}
+{{- end -}}
+
+{{- $topFb := $image -}}
+{{- $topWp := "" -}}
+{{- $topAv := "" -}}
+{{- if $topIsOriginal -}}
+  {{- $topWp = $image.Process "webp" -}}
+  {{- $topAv = $image.Process "avif" -}}
+{{- else -}}
+  {{- $topFb = $image.Resize $topSpec -}}
+  {{- $topWp = $image.Resize (printf "%s webp" $topSpec) -}}
+  {{- $topAv = $image.Resize (printf "%s avif" $topSpec) -}}
+{{- end -}}
+
+{{- /* Collect smaller fallback variants in descending order, keeping only those smaller in bytes */ -}}
+{{- $fbList := slice $topFb -}}
+{{- $minFbBytes := len $topFb.Content -}}
+{{- range ($widths | sort | collections.Reverse) -}}
+  {{- if lt . $topW -}}
+    {{- $cand := $image.Resize (printf "%dx" .) -}}
+    {{- $candBytes := len $cand.Content -}}
+    {{- if lt $candBytes $minFbBytes -}}
+      {{- $fbList = $fbList | append $cand -}}
+      {{- $minFbBytes = $candBytes -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $fbList = $fbList | collections.Reverse -}}
+
+{{- /* Collect WebP variants only if WebP saves bytes over the fallback */ -}}
+{{- $topWpBytes := len $topWp.Content -}}
+{{- $topFbBytes := len $topFb.Content -}}
+{{- $useWebP := lt $topWpBytes $topFbBytes -}}
+{{- $wpList := slice -}}
+{{- if $useWebP -}}
+  {{- $wpList = slice $topWp -}}
+  {{- $minWpBytes := $topWpBytes -}}
+  {{- range ($widths | sort | collections.Reverse) -}}
+    {{- if lt . $topW -}}
+      {{- $cand := $image.Resize (printf "%dx webp" .) -}}
+      {{- $candBytes := len $cand.Content -}}
+      {{- if lt $candBytes $minWpBytes -}}
+        {{- $wpList = $wpList | append $cand -}}
+        {{- $minWpBytes = $candBytes -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $wpList = $wpList | collections.Reverse -}}
+{{- end -}}
+
+{{- /* Collect AVIF variants only if AVIF saves bytes over the best next source (WebP or fallback) */ -}}
+{{- $bestOtherTopBytes := cond $useWebP $topWpBytes $topFbBytes -}}
+{{- $topAvBytes := len $topAv.Content -}}
+{{- $useAVIF := lt $topAvBytes $bestOtherTopBytes -}}
+{{- $avList := slice -}}
+{{- if $useAVIF -}}
+  {{- $avList = slice $topAv -}}
+  {{- $minAvBytes := $topAvBytes -}}
+  {{- range ($widths | sort | collections.Reverse) -}}
+    {{- if lt . $topW -}}
+      {{- $cand := $image.Resize (printf "%dx avif" .) -}}
+      {{- $candBytes := len $cand.Content -}}
+      {{- if lt $candBytes $minAvBytes -}}
+        {{- $avList = $avList | append $cand -}}
+        {{- $minAvBytes = $candBytes -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $avList = $avList | collections.Reverse -}}
+{{- end -}}
+
+{{- $usePicture := or $useAVIF $useWebP -}}
+{{- if $usePicture -}}
+<picture>
+{{- end -}}
+{{- if $useAVIF -}}
+  {{- if gt (len $avList) 1 -}}
+    {{- $avSrcset := slice -}}
+    {{- range $avList -}}
+      {{- $avSrcset = $avSrcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+    {{- end }}
+  <source srcset="{{ delimit $avSrcset ", " }}" sizes="{{ $sizes }}" type="image/avif">
+  {{- else }}
+  <source srcset="{{ $topAv.RelPermalink }}" type="image/avif">
+  {{- end -}}
+{{- end -}}
+{{- if $useWebP -}}
+  {{- if gt (len $wpList) 1 -}}
+    {{- $wpSrcset := slice -}}
+    {{- range $wpList -}}
+      {{- $wpSrcset = $wpSrcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+    {{- end }}
+  <source srcset="{{ delimit $wpSrcset ", " }}" sizes="{{ $sizes }}" type="image/webp">
+  {{- else }}
+  <source srcset="{{ $topWp.RelPermalink }}" type="image/webp">
+  {{- end -}}
+{{- end -}}
+  {{- if gt (len $fbList) 1 -}}
+    {{- $fbSrcset := slice -}}
+    {{- range $fbList -}}
+      {{- $fbSrcset = $fbSrcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+    {{- end }}
+  <img src="{{ $topFb.RelPermalink }}" srcset="{{ delimit $fbSrcset ", " }}" sizes="{{ $sizes }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} width="{{ $topFb.Width }}" height="{{ $topFb.Height }}" loading="{{ $loading }}"{{ with $fetchpriority }} fetchpriority="{{ . }}"{{ end }} decoding="async">
+  {{- else }}
+  <img src="{{ $topFb.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} width="{{ $topFb.Width }}" height="{{ $topFb.Height }}" loading="{{ $loading }}"{{ with $fetchpriority }} fetchpriority="{{ . }}"{{ end }} decoding="async">
+  {{- end -}}
+{{- if $usePicture }}
+</picture>
+{{- end -}}

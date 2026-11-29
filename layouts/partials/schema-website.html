@@ -1,13 +1,13 @@
 <script type="application/ld+json">
 {
-    "@context": "http://schema.org",
+    "@context": "https://schema.org",
     "@type": "WebSite",
     "url": {{ .Site.BaseURL }},
     "sameAs": [
     {{ .Site.Params.facebook }},
     {{ .Site.Params.github }}
     ],
-    "name": {{ .Title }},
+    "name": {{ .Site.Title }},
     "logo": {{ print .Site.BaseURL "android-chrome-512x512.png" }}
 }
-    </script>
+</script>

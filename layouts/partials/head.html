@@ -1,18 +1,15 @@
 {{- $imgpath := printf "%s" (cond (isset .Params "image") .Params.image .Site.Params.ogimage) | safeURL -}}
-{{- $image := resources.Get ($imgpath | safeURL) -}}
-{{- $data := newScratch -}}
-{{ if isset .Params "image"}}
-    {{ if gt $image.Width .Site.Params.imagesize_inline }}
-        {{- $data.Set "resize" (printf "%dx" .Site.Params.imagesize_inline) -}}
-    {{- else -}}
-        {{- $data.Set "resize" (printf "%dx%d" $image.Width $image.Height) -}}
-    {{- end -}}
-{{- else -}}
-    {{- $data.Set "resize" "1200x630" -}}
+{{- $rawImage := resources.Get ($imgpath | safeURL) -}}
+{{- $image := $rawImage -}}
+{{- if isset .Params "image" -}}
+  {{- if gt $rawImage.Width .Site.Params.imagesize_inline -}}
+    {{- $image = $rawImage.Resize (printf "%dx" .Site.Params.imagesize_inline) -}}
+  {{- end -}}
+{{- else if or (ne $rawImage.Width 1200) (ne $rawImage.Height 630) -}}
+  {{- $image = $rawImage.Resize "1200x630" -}}
 {{- end -}}
-{{- $image := $image.Resize ($data.Get "resize") -}}
 {{- $title := cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
-{{- $desc := cond (isset .Params "description") .Params.description .Title -}}
+{{- $desc := .Description | default .Title -}}
 {{- $preload := (resources.Get ("/font/playfairdisplay-latin-400.woff2")).RelPermalink -}}
 {{- $preload := (resources.Get ("/font/Lora[wght].woff2")).RelPermalink -}}
 {{- $preload := (resources.Get ("/font/Lora-Italic[wght].woff2")).RelPermalink -}}
@@ -26,17 +23,18 @@
     <link rel="preload" href="/font/playfairdisplay-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
     <link rel="preload" href="/font/Lora[wght].woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
     <link rel="preload" href="/font/Lora-Italic[wght].woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+    {{- if or (strings.Contains .Content "class=\"chroma\"") (strings.Contains .Content "class=\"highlight\"") }}
     <link rel="stylesheet" href="{{(resources.Get "/css/syntax-bluloco.css" | resources.Minify | fingerprint).RelPermalink}}" type="text/css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{{(resources.Get "/css/syntax-bluloco.css" | resources.Minify | fingerprint).RelPermalink}}" type="text/css" media="all"></noscript>
+    {{- end }}
     {{- if eq .Params.gallery true -}}
-    {{- $def1 := (resources.Get ("/css/default-skin.png" | safeURL)).RelPermalink -}}
-    {{- $def2 := (resources.Get ("/css/default-skin.svg" | safeURL)).RelPermalink }}
-    <link rel="stylesheet" href="{{(resources.Get "/css/hugo-easy-gallery.css" | resources.Minify | fingerprint).RelPermalink}}" type="text/css" media="all">
+    <style>{{ (resources.Get "/css/hugo-easy-gallery.css" | resources.Minify).Content | safeCSS }}</style>
     {{ end }}
-    <link rel="stylesheet" href="{{(resources.Get "/css/style.css" | resources.Minify | fingerprint).RelPermalink}}" type="text/css" media="all">
+    <style>{{ (resources.Get "/css/style.css" | resources.Minify).Content | safeCSS }}</style>
 
     {{ with .OutputFormats.Get "rss" -}}
-    <link rel="alternate" type="application/rss+xml" title="{{ $.Title }} | {{ $.Site.Title }}" href="{{ .RelPermalink }}">
-    <link rel="feed" type="application/rss+xml" title="{{ $.Title }} | {{ $.Site.Title }}" href="{{ .RelPermalink }}">
+    {{- $rssTitle := cond $.IsHome $.Site.Title (printf "%s | %s" $.Title $.Site.Title) }}
+    <link rel="alternate" type="application/rss+xml" title="{{ $rssTitle }}" href="{{ .RelPermalink }}">
+    <link rel="feed" type="application/rss+xml" title="{{ $rssTitle }}" href="{{ .RelPermalink }}">
     {{ end -}}
 
     <link rel="icon" type="image/png" sizes="512x512" href="{{- (resources.Get ("/android-chrome-512x512.png" | safeURL)).RelPermalink -}}">
@@ -50,10 +48,13 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta property="og:locale" content="en-AU">
     <meta name="language" content="English">
-    <meta name="robots" content="index,follow"> 
-    <meta name="googlebot" content="index,follow">
+    {{- $robots := cond (eq .RelPermalink "/404.html") "noindex,follow" "index,follow" }}
+    <meta name="robots" content="{{ $robots }}">
+    <meta name="googlebot" content="{{ $robots }}">
 
     <meta property="og:title" content="{{ $title }}">
     <meta itemprop="name" content="{{ $title }}">
@@ -66,23 +67,10 @@
     <meta property="og:url" content="{{ .Permalink }}">
     <meta itemprop="image" content="{{ $image.Permalink }}">
     <meta property="og:image" content="{{ $image.Permalink }}">
-    <meta property="og:updated_time" content="{{if isset .Params "lastmod" }}{{ .Params.lastmod.Format .Site.Params.date_format_rfc3339 | safeHTML }}{{else}}{{ .Date.Format .Site.Params.date_format_rfc3339 | safeHTML }}{{end}}">
+    <meta property="og:updated_time" content="{{ if not .Lastmod.IsZero }}{{ .Lastmod.Format .Site.Params.date_format_rfc3339 | safeHTML }}{{ else }}{{ .Date.Format .Site.Params.date_format_rfc3339 | safeHTML }}{{ end }}">
     <meta name="generator" content="Hugo {{ hugo.Version }}" >
 {{ if eq .Type "posts" -}}
     {{ partial "article-meta" . }}
-    {{- if eq .Kind "section" }}
-        {{ $paginator := .Paginate (where .Pages "Type" "!=" "pages") -}}
-        {{ if $paginator }}
-        <link rel="first" href="{{ $paginator.First.URL }}">
-        <link rel="last" href="{{ $paginator.Last.URL }}">
-        {{ if $paginator.HasPrev -}}
-        <link rel="prev" href="{{ $paginator.Prev.URL }}">
-        {{end -}}
-        {{ if $paginator.HasNext -}}
-        <link rel="next" href="{{ $paginator.Next.URL }}">
-        {{end -}}
-        {{end -}}
-    {{ end -}}
     {{ partial "schema-article" (dict "page" . "image" $image) }}
 {{ else }}
     <meta property="og:type" content="website"> 

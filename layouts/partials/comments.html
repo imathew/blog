@@ -1,17 +1,32 @@
 {{ if .Params.comments }}
 <div class="end"><hr></div>
 <h2 class="title-comments" id="comments"><a href="#comments">Comments</a></h2>
-<span class="description-comments">Comments are no longer supported&mdash;please contact me <a href="/" target="_blank">elsewhere</a>.<br>The following have been migrated from an old site and may have formatting errors.</span>
-{{- $comments := readDir "data/comments" -}}
+<span class="description-comments">Comments are no longer supported&mdash;please contact me <a href="/">elsewhere</a>.<br>The following have been migrated from an old site and may have formatting errors.</span>
 {{- $postSlug := .File.BaseFileName -}}
-{{- range $comments -}}
-{{- if eq .Name $postSlug -}}
-	{{- range $index, $comments := (index $.Site.Data.comments $postSlug ) -}}
-		{{- if not .reply_to }}
-			{{- partial "comment-item" (dict "comment" . "isReply" false "context" .) -}}
-			{{- partial "comment-replies" (dict "entryId_parent" $postSlug "SiteDataComments_parent" $.Site.Data.comments "parentId" ._id "parentName" .name "context" .) -}}
-		{{- end -}}
-	{{- end -}}
-{{- end -}}
+{{- with index hugo.Data.comments $postSlug -}}
+  {{- $topLevel := slice -}}
+  {{- range . -}}
+    {{- if not .reply_to -}}
+      {{- $topLevel = $topLevel | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $visibleLimit := 20 -}}
+  {{- $groups := slice (dict "items" (first $visibleLimit $topLevel) "archive" false) -}}
+  {{- if gt (len $topLevel) $visibleLimit -}}
+    {{- $groups = $groups | append (dict "items" (after $visibleLimit $topLevel) "archive" true) -}}
+  {{- end -}}
+  {{- range $groups -}}
+    {{- if .archive -}}
+<details class="comments-archive">
+  <summary>Show {{ len .items }} more archived comment threads</summary>
+    {{- end -}}
+    {{- range .items -}}
+      {{- partial "comment-item" (dict "comment" . "isReply" false "context" .) -}}
+      {{- partial "comment-replies" (dict "entryId_parent" $postSlug "SiteDataComments_parent" hugo.Data.comments "parentId" ._id "parentName" .name "context" .) -}}
+    {{- end -}}
+    {{- if .archive }}
+</details>
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
 {{- end -}}

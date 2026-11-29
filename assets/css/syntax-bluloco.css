@@ -3,32 +3,32 @@
 	/* Light mode base colors */
 	--light-bg: #f9f9f9;
 	--light-fg: #383a42;
-	--light-comment: #a0a1a7;
-	--light-keyword: #0098dd;
-	--light-function: #23974a;
+	--light-comment: #696b72; /* adjusted from #a0a1a7 (2.45:1) to meet WCAG AA (5.05:1) */
+	--light-keyword: #0074aa; /* adjusted from #0098dd (3.05:1) to meet WCAG AA (4.89:1) */
+	--light-function: #1a7d3c; /* adjusted from #23974a (3.56:1) to meet WCAG AA (4.93:1) */
 	--light-property: #a05a48;
-	--light-string: #c5a332;
+	--light-string: #846809; /* adjusted from #c5a332 (2.30:1) to meet WCAG AA (5.03:1) */
 	--light-number: #a81fa1; /* not the original (#ce33c0) but it meets WCAG AAA */
 	--light-constant: #823ff1;
 	--light-tag: #275fe4;
-	--light-attr: #df631c;
+	--light-attr: #b84c0d; /* adjusted from #df631c (3.36:1) to meet WCAG AA (4.89:1) */
 	--light-class: #d52753;
-	--light-operator: #7a82da;
+	--light-operator: #5a62bf; /* adjusted from #7a82da (3.31:1) to meet WCAG AA (5.07:1) */
 	
 	/* Dark mode base colors */
 	--dark-bg: #282c34;
 	--dark-fg: #abb2bf;
-	--dark-comment: #636d83;
+	--dark-comment: #8e98af; /* adjusted from #636d83 (2.70:1) to meet WCAG AA (4.84:1) */
 	--dark-keyword: #10b1fe;
 	--dark-function: #3fc56b;
 	--dark-property: #ce9887;
 	--dark-string: #f9c859;
 	--dark-number: #f16edb; /* not the original (#ff78f8) but I wanted it to complement our new light number */
 	--dark-constant: #9f7efe;
-	--dark-tag: #3691ff;
+	--dark-tag: #479bff; /* adjusted from #3691ff (4.43:1) to meet WCAG AA (4.93:1) */
 	--dark-attr: #ff936a;
 	--dark-class: #ff6480;
-	--dark-operator: #7a82da;
+	--dark-operator: #8e96e8; /* adjusted from #7a82da (4.02:1) to meet WCAG AA (5.12:1) */
 }
 
 /* Light Theme (default) */

@@ -1,33 +1,33 @@
 {{- $image := resources.Get (printf "%s" (.Get "src" | safeURL)) -}}
+{{- $lbId := printf "lb-%s" ($image.Name | replaceRE "[^a-zA-Z0-9_-]+" "-" | strings.TrimLeft "-") -}}
 {{- $maxW := .Site.Params.imagesize_gallery -}}
-{{- $resize1x := cond (gt $image.Width $maxW) (printf "%dx" $maxW) (cond (gt $image.Height $maxW) (printf "x%d" $maxW) (printf "%dx%d" $image.Width $image.Height)) -}}
-{{- $image1x := $image.Resize $resize1x -}}
-{{- $resize2xWidth := mul $image1x.Width 2 -}}
-{{- $resize2xHeight := mul $image1x.Height 2 -}}
-{{- $resize2x := cond (and (le $resize2xWidth $image.Width) (le $resize2xHeight $image.Height)) (printf "%dx%d" $resize2xWidth $resize2xHeight) (printf "%dx%d" $image.Width $image.Height) -}}
-{{- $image2x := $image.Resize $resize2x -}}
-{{- $image1xWebP := $image1x.Resize (printf "%s webp" $resize1x) -}}
-{{- $image2xWebP := $image2x.Resize (printf "%s webp" $resize2x) -}}
-<div class="box" >
-    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">
-        <a href="#{{$image.RelPermalink}}-lb" itemprop="contentUrl" title="{{ .Get "title" }}" aria-hidden="true">
-            {{ with $image.Fill (printf "%dx%d" .Site.Params.imagesize_thumb .Site.Params.imagesize_thumb) -}}
-            <div class="img gallery-box" style="background-image: url('{{ .RelPermalink }}');">
-            {{ end -}}
-            </div>
-        </a>
-        <a href="#{{ with .Get "galleryid" | default "thegallery" }}{{.}}{{end}}" title="Close lightbox" class="lightbox-a">
-            <div class="lightbox" id="{{$image.RelPermalink}}-lb">  
-                <div class="content">
-                    <picture>
-                        <source srcset="{{ $image1xWebP.RelPermalink }} 1x, {{ $image2xWebP.RelPermalink }} 2x" sizes="(max-width: 900px) 90vw, 90vw" type="image/webp">
-                        <img src="{{ $image1x.RelPermalink }}" srcset="{{ $image1x.RelPermalink }} 1x, {{ $image2x.RelPermalink }} 2x" sizes="(max-width: 900px) 90vw, 90vw" alt="{{ .Get "alt" }}" title="{{ .Get "title" }}" width="{{ $image1x.Width }}" height="{{ $image1x.Height }}" loading="lazy"/>
-                    </picture>
-                    <figcaption>
-                        <p>{{ .Get "title"}}</p>
-                    </figcaption>
-                </div>
-            </div>
-        </a>
-    </figure>
+{{- $thumbSize := printf "%dx%d" .Site.Params.imagesize_thumb .Site.Params.imagesize_thumb -}}
+{{- $thumbJpg := $image.Fill $thumbSize -}}
+{{- $thumbWebP := $image.Fill (printf "%s webp" $thumbSize) -}}
+{{- $thumbUrl := cond (lt (len $thumbWebP.Content) (len $thumbJpg.Content)) $thumbWebP.RelPermalink $thumbJpg.RelPermalink -}}
+{{- $label := .Get "alt" | default (.Get "title") | default "gallery photo" -}}
+<div class="box">
+  <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">
+    <a href="#{{ $lbId }}" itemprop="contentUrl" title="{{ .Get "title" }}" aria-label="View full-size photo: {{ $label }}">
+      <div class="img gallery-box" style="background-image: url('{{ $thumbJpg.RelPermalink }}'); background-image: image-set(url('{{ $thumbUrl }}') type('image/webp'), url('{{ $thumbJpg.RelPermalink }}') type('image/jpeg'));"></div>
+    </a>
+    <a href="#{{ with .Get "galleryid" | default "thegallery" }}{{ . }}{{ end }}" title="Close lightbox" aria-label="Close image preview" class="lightbox-a">
+      <div class="lightbox" id="{{ $lbId }}" role="dialog" aria-modal="true" aria-label="{{ $label }}">
+        <figure class="content">
+          {{ partial "responsive-image" (dict
+            "image" $image
+            "maxWidth" $maxW
+            "maxHeight" $maxW
+            "widths" (slice 640 1200 1920)
+            "sizes" "90vw"
+            "alt" (.Get "alt")
+            "title" (.Get "title")
+          ) }}
+          <figcaption>
+            <p>{{ .Get "title" }}</p>
+          </figcaption>
+        </figure>
+      </div>
+    </a>
+  </figure>
 </div>

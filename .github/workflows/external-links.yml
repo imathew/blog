@@ -1,0 +1,22 @@
+name: External Link Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-external-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install Hugo Extended
+        run: |
+          HUGO_VERSION=$(grep -oP 'HUGO_VERSION:\s*\K[0-9]+\.[0-9]+\.[0-9]+' .github/workflows/azure-static-web-apps-thankful-smoke-0bcb23d1e.yml)
+          curl -sLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          rm -f "hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+      - name: Build site
+        run: hugo --cleanDestinationDir --panicOnWarning
+      - name: Check external links
+        run: python3 scripts/check-external-links.py

@@ -1,8 +1,13 @@
+{{- $vendor := index .Params 0 -}}
+{{- $embedSrc := index .Params 1 -}}
+{{- if strings.HasPrefix $embedSrc "//" -}}{{- $embedSrc = printf "https:%s" $embedSrc -}}{{- end -}}
 <figure class="embed">
     {{- if isset .Params 2 }}
-    <figcaption><a href="{{ index .Params 2}}" title="{{ humanize (index .Params 0) }}" target="_blank">Direct link</a></figcaption>
+    {{- $directUrl := index .Params 2 -}}
+    {{- if strings.HasPrefix $directUrl "//" -}}{{- $directUrl = printf "https:%s" $directUrl -}}{{- end }}
+    <figcaption><a href="{{ $directUrl }}" title="{{ humanize $vendor }}" rel="noopener" target="_blank">Direct link</a></figcaption>
     {{- end }}
-    <div class="lazyframe" data-src="{{ index .Params 1}}" data-vendor="{{ index .Params 0 }}" data-initinview="true">
+    <div class="lazyframe" data-src="{{ $embedSrc }}" data-vendor="{{ $vendor }}" data-initinview="true">
         <span class="loading">&nbsp;&nbsp;Loading ...</span>
     </div>
 </figure>

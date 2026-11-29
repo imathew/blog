@@ -12,11 +12,11 @@
 <div id="comment-{{ .comment._id }}" class="post-comment{{ if .isReply }} reply{{ end }}">
 	{{- if .isReply }}<div class="arrow-up"></div>{{ end }}
 	<div class="post-comment-header">
-		{{- if .comment.url }}<a href="{{ .comment.url }}" title="{{ .comment.name }}'s website">{{ end -}}
+		{{- if .comment.url }}<a href="{{ .comment.url }}" rel="nofollow ugc noopener" title="{{ .comment.name }}'s website">{{ end -}}
 		{{- if eq .comment.email site.Params.adminEmailHash }}
-		<img class="post-comment-avatar" width="57px" height="57px" loading="lazy" src="/android-chrome-192x192.png" alt="{{ if .comment.url }}{{ .comment.name }}'s avatar{{ end }}">
+		<img class="post-comment-avatar" width="57" height="57" loading="lazy" src="/android-chrome-192x192.png" alt="{{ if .comment.url }}{{ .comment.name }}'s avatar{{ end }}">
 		{{- else }}
-		<img class="post-comment-avatar" width="57px" height="57px" loading="lazy" src="//www.gravatar.com/avatar/{{ .comment.email }}?s=57&r=pg&d=identicon" alt="{{ if .comment.url }}{{ .comment.name }}'s gravatar{{ end }}">
+		<img class="post-comment-avatar" width="57" height="57" loading="lazy" src="https://www.gravatar.com/avatar/{{ .comment.email }}?s=57&r=pg&d=identicon" alt="{{ if .comment.url }}{{ .comment.name }}'s gravatar{{ end }}">
 		{{- end }}
 		{{- if .comment.url }}</a>{{ end }}
 		<p class="post-comment-info">
@@ -29,6 +29,6 @@
 		</p>
 	</div>
 	<div class="comment-message">
-		{{ .comment.comment | plainify | markdownify }}
+		{{ .comment.comment | plainify | markdownify | replaceRE "<pre>" "<pre tabindex=\"0\">" | safeHTML }}
 	</div>
 </div>
